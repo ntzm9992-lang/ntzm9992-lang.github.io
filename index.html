@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إنشاء سيف العصيمي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080f;--fg:#f4f1ea;--muted:#9aa0b8;--accent:#e8b84a;--glow:#6fd3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:'Tajawal',Tahoma,Arial,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:24px}
+.small{font-size:1.2rem;color:var(--accent);letter-spacing:.1em;margin:0 0 6px}
+h1{font-size:clamp(2.6rem,13vw,5rem);margin:0;font-weight:800;text-shadow:0 0 24px var(--glow),0 0 60px rgba(111,211,255,.35)}
+.hint{margin-top:22px;color:var(--muted);font-size:1.05rem;transition:opacity .6s}
+.hint.off{opacity:0}
+.count{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--muted);font-size:1rem}
+.count b{color:var(--accent);font-size:1.3rem}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui">
+  <p class="small">إنشاء</p>
+  <h1>سيف العصيمي</h1>
+  <p class="hint" id="h">اسحب بإصبعك وقطّع الظلام ⚔️</p>
+</div>
+<div class="count">الضربات: <b id="n">٠</b></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),cnt=document.getElementById('n'),hint=document.getElementById('h');
+let W,H,stars=[],trail=[],sparks=[],down=false,n=0,first=true;
+function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);stars=[];for(let i=0;i<70;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.4,s:Math.random()*.25+.05})}
+rs();addEventListener('resize',rs);
+function add(e,s){trail.push({x:e.clientX,y:e.clientY,l:1,s:s});for(let i=0;i<3;i++)sparks.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:1})}
+c.addEventListener('pointerdown',e=>{down=true;add(e,true);if(first){first=false;hint.classList.add('off')}});
+c.addEventListener('pointermove',e=>{if(down)add(e,false)});
+addEventListener('pointerup',()=>{if(down){down=false;n++;cnt.textContent=n.toLocaleString('ar-EG')}});
+function loop(){
+  x.clearRect(0,0,W,H);
+  x.fillStyle='#fff';
+  for(const s of stars){s.y+=s.s;if(s.y>H){s.y=0;s.x=Math.random()*W}x.globalAlpha=.25+s.r/3;x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}
+  x.globalAlpha=1;x.lineCap='round';x.lineJoin='round';
+  x.shadowColor='#6fd3ff';x.shadowBlur=22;
+  for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];if(b.s)continue;
+    x.strokeStyle='rgba(111,211,255,'+b.l+')';x.lineWidth=2+b.l*9;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+    x.strokeStyle='rgba(255,255,255,'+b.l+')';x.lineWidth=b.l*3;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+  x.shadowBlur=0;
+  for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l-=.035;x.fillStyle='rgba(232,184,74,'+Math.max(p.l,0)+')';x.fillRect(p.x,p.y,3,3)}
+  for(const t of trail)t.l-=.03;
+  trail=trail.filter(t=>t.l>0);sparks=sparks.filter(p=>p.l>0);
+  requestAnimationFrame(loop)
+}
+loop();
+</script>
+</body>
+</html>
